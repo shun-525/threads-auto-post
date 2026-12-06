@@ -267,7 +267,6 @@ def main():
         else:
             md += ["（文章だけの投稿です。画像は不要です）", ""]
 
-    write_batch(mod)
     write_threads(mod)
     if only:
         write_batch(mod, only, "_作り直し")
@@ -276,6 +275,9 @@ def main():
     out = ROOT / f"画像プロンプト_{mod.WEEK}.md"
     out.write_text("\n".join(md), encoding="utf-8")
     print(f"{len(mod.POSTS)} 件を posts.json に反映し、{out.name} を作成しました")
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import make_chatgpt_batch
+    make_chatgpt_batch.make(mod.WEEK)
 
 
 if __name__ == "__main__":
