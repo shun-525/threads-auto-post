@@ -207,6 +207,12 @@ def main():
     assign_numbers(mod)
 
     posts = json.loads(POSTS_FILE.read_text(encoding="utf-8"))
+    # 新しく作った投稿と同じ時刻に入っている、未投稿の自動再投稿は取り消す（新しい投稿を優先）
+    new_at = {item["at"] + ":00+09:00" for item in mod.POSTS}
+    dropped = [p["id"] for p in posts if p.get("repost_of") and p["status"] == "approved" and p["scheduled_at"] in new_at]
+    posts = [p for p in posts if p["id"] not in dropped]
+    if dropped:
+        print(f"同じ時刻の自動再投稿を取り消しました: {', '.join(dropped)}")
     by_id = {p["id"]: p for p in posts}
     md = [
         f"# 画像プロンプト（{mod.WEEK}）",

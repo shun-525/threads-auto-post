@@ -124,6 +124,11 @@ def main():
 
     now = datetime.now(JST)
     posts = load()
+
+    # 予約がない枠（2日先まで）を、反応が良かった過去の投稿の再投稿で埋める
+    import repost
+    if repost.fill(posts, now, api, token or None, ROOT):
+        save(posts)
     due = sorted(
         (p for p in posts if p["status"] == "approved" and datetime.fromisoformat(p["scheduled_at"]) <= now),
         key=lambda p: p["scheduled_at"],
