@@ -499,3 +499,29 @@ POSTS = [
         ],
     },
 ]
+
+
+# ─── 12/6 差し替え：画像が間に合わない 04・05・07・08・09 は、
+#     見送り（late）でまだ一度も投稿されていない画像の投稿を使う ───
+import json as _json
+
+_LINE_CTA = "\n\n🎁 姿勢改善の教科書を無料プレゼント中\n受け取りは返信欄から⤵︎"
+_ALL = {p["id"]: p for p in _json.loads((pathlib.Path(__file__).parent.parent / "posts.json").read_text(encoding="utf-8"))}
+
+
+def from_late(post_id, at):
+    p = _ALL[post_id]
+    line = bool(p.get("reply"))
+    text = p["text"][: -len(_LINE_CTA)] if line and p["text"].endswith(_LINE_CTA) else p["text"]
+    return {"at": at, "theme": p["theme"], "line": line, "text": text, "reuse_image": p["image"],
+            "img": saved(f"（{post_id} の画像をそのまま使用）", "", "", "", [], "", "", "", [], "", "")}
+
+
+_LATE = {
+    "2026-12-16T07:00": "8-画像05",  # 足先が冷えやすい × 動かないふくらはぎ
+    "2026-12-17T07:00": "7-画像08",  # 膝が胸に近づかない × 硬いお尻と腰
+    "2026-12-18T07:00": "5-画像09",  # くびれの位置が低い × 下がった肋骨
+    "2026-12-19T07:00": "7-画像01",  # 手のひらが後ろを向く × 巻き肩
+    "2026-12-19T20:00": "7-画像03",  # 起き上がると腰がつらい × まっすぐ起き上がるクセ
+}
+POSTS = [from_late(_LATE[p["at"]], p["at"]) if p["at"] in _LATE else p for p in POSTS]
