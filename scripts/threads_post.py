@@ -127,7 +127,7 @@ def main():
 
     # 予約がない枠（2日先まで）を、反応が良かった過去の投稿の再投稿で埋める
     import repost
-    if repost.fill(posts, now, api, token or None, ROOT):
+    if repost.fill(posts, now, api, token or None, ROOT) and "--dry-run" not in args:
         save(posts)
     due = sorted(
         (p for p in posts if p["status"] == "approved" and datetime.fromisoformat(p["scheduled_at"]) <= now),
